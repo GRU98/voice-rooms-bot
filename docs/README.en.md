@@ -10,7 +10,7 @@
 [![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-[Русский](README.md) · **English**
+[Русский](../README.md) · **English**
 
 </div>
 
@@ -55,7 +55,7 @@
 | ⚙️ **`/setup`** | Channel Select menus (no IDs) and **Automatic Setup** |
 | 🔁 **Resilient** | Panels survive restarts, the database is reconciled with Discord |
 | 🏢 **Multi-guild** | Separate settings per server |
-| 🐳 **Docker + nginx** | Ready-made `docker-compose.yml` and a `/health` endpoint |
+| 🐳 **Docker + nginx** | Ready-made `docker/docker-compose.yml` and a `/health` endpoint |
 
 ## 🧭 How it works
 
@@ -105,7 +105,7 @@ cp .env.example .env        # Windows (cmd): copy .env.example .env
 ```powershell
 python -m venv .venv
 .venv\Scripts\activate
-pip install -r requirements.txt
+pip install -r requirements/base.txt
 python bot.py
 ```
 
@@ -114,19 +114,19 @@ python bot.py
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements/base.txt
 python bot.py
 ```
 
 ### Docker (any OS)
 
 ```bash
-docker compose up -d --build
-docker compose logs -f bot
+docker compose -f docker/docker-compose.yml up -d --build
+docker compose -f docker/docker-compose.yml logs -f bot
 ```
 
 Two containers start: `bot` and `nginx`. The database lives in `./data` and survives rebuilds. Check with `curl http://localhost/health`.
-nginx is optional: it only proxies `/health`. Remove the `nginx` service from `docker-compose.yml` if you don't need it.
+nginx is optional: it only proxies `/health`. Remove the `nginx` service from `docker/docker-compose.yml` if you don't need it.
 
 ### One command on Debian 12
 
@@ -140,7 +140,7 @@ The script installs Docker (if missing), asks for the token, creates `.env`, fix
 **Updating on the server:**
 
 ```bash
-git pull && docker compose up -d --build
+git pull && docker compose -f docker/docker-compose.yml up -d --build
 ```
 
 ## ⚙️ Server setup
@@ -235,10 +235,12 @@ discord_voice_bot/
 ├── views/                  # panel, selects, modals, /setup
 ├── database/               # models, repositories, migrations (SQLAlchemy async)
 ├── utils/                  # locks, permission checks, logging
+├── migrations/             # Alembic
+├── tests/
 ├── deploy/install_debian12.sh
-├── nginx/default.conf
-├── Dockerfile
-└── docker-compose.yml
+├── docker/                 # Dockerfile, docker-compose.yml, nginx/
+├── docs/                   # CONTRIBUTING, SECURITY, README.en
+└── requirements/           # base.txt, dev.txt
 ```
 
 **Concurrency:** an `asyncio.Lock` per guild (creation) and per room (join, leave, delete, owner actions). Deletion is an
@@ -266,7 +268,7 @@ No code changes are needed: all database access goes through async SQLAlchemy re
 | `4014 Disallowed intent(s)` / `PrivilegedIntentsRequired` | Enable **Server Members Intent** in Developer Portal → Bot |
 | `LoginFailure` / invalid token | Reset the token in the Developer Portal and update `.env` |
 | No `/setup` command | Invite the bot with the `applications.commands` scope and wait a couple of minutes |
-| Room is not created | Check the bot's permissions and `docker compose logs bot` (`bot lacks permissions`) |
+| Room is not created | Check the bot's permissions and `docker compose -f docker/docker-compose.yml logs bot` (`bot lacks permissions`) |
 | No panel in the room chat | The bot needs Send Messages, Embed Links and Read Message History on the category |
 | `permission denied` on `data` in Docker | `sudo chown -R 1000:1000 data` |
 | PyNaCl / davey warnings | Harmless, the bot does not play audio |

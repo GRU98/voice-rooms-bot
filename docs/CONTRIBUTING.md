@@ -1,7 +1,7 @@
 # Contributing
 
 ```sh
-pip install -r requirements-dev.txt
+pip install -r requirements/dev.txt
 ruff check . && ruff format --check . && mypy .
 pytest -q
 ```

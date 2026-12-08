@@ -10,7 +10,7 @@
 [![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-**Русский** · [English](README.en.md)
+**Русский** · [English](docs/README.en.md)
 
 </div>
 
@@ -55,7 +55,7 @@
 | ⚙️ **`/setup`** | Настройка через меню выбора каналов, без ID, плюс **Automatic Setup** |
 | 🔁 **Устойчивость** | После перезапуска панели продолжают работать, база сверяется с Discord |
 | 🏢 **Много серверов** | У каждого сервера свои настройки |
-| 🐳 **Docker + nginx** | Готовый `docker-compose.yml` и `/health` |
+| 🐳 **Docker + nginx** | Готовый `docker/docker-compose.yml` и `/health` |
 
 ## 🧭 Как это работает
 
@@ -105,7 +105,7 @@ cp .env.example .env        # Windows (cmd): copy .env.example .env
 ```powershell
 python -m venv .venv
 .venv\Scripts\activate
-pip install -r requirements.txt
+pip install -r requirements/base.txt
 python bot.py
 ```
 
@@ -114,19 +114,19 @@ python bot.py
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements/base.txt
 python bot.py
 ```
 
 ### Docker (любая ОС)
 
 ```bash
-docker compose up -d --build
-docker compose logs -f bot
+docker compose -f docker/docker-compose.yml up -d --build
+docker compose -f docker/docker-compose.yml logs -f bot
 ```
 
 Запустятся два контейнера: `bot` и `nginx`. База лежит в `./data` и переживает пересборку. Проверка: `curl http://localhost/health`.
-Если nginx не нужен, удалите сервис `nginx` из `docker-compose.yml`, боту он не требуется, это лишь прокси для `/health`.
+Если nginx не нужен, удалите сервис `nginx` из `docker/docker-compose.yml`, боту он не требуется, это лишь прокси для `/health`.
 
 ### Debian 12 одной командой
 
@@ -140,7 +140,7 @@ sudo bash deploy/install_debian12.sh
 **Обновление на сервере:**
 
 ```bash
-git pull && docker compose up -d --build
+git pull && docker compose -f docker/docker-compose.yml up -d --build
 ```
 
 ## ⚙️ Настройка на сервере
@@ -235,10 +235,12 @@ discord_voice_bot/
 ├── views/                  # панель, меню, формы, /setup
 ├── database/               # модели, репозитории, миграции (SQLAlchemy async)
 ├── utils/                  # блокировки, проверки прав, логирование
+├── migrations/             # Alembic
+├── tests/
 ├── deploy/install_debian12.sh
-├── nginx/default.conf
-├── Dockerfile
-└── docker-compose.yml
+├── docker/                 # Dockerfile, docker-compose.yml, nginx/
+├── docs/                   # CONTRIBUTING, SECURITY, README.en
+└── requirements/           # base.txt, dev.txt
 ```
 
 **Конкурентность:** `asyncio.Lock` на сервер (создание) и на комнату (вход, выход, удаление, владелец). Удаление это
@@ -266,7 +268,7 @@ DATABASE_URL=postgresql+asyncpg://user:password@host:5432/dbname
 | `4014 Disallowed intent(s)` / `PrivilegedIntentsRequired` | Включите **Server Members Intent** в Developer Portal → Bot |
 | `LoginFailure` / неверный токен | Сбросьте токен в Developer Portal и обновите `.env` |
 | Команд `/setup` нет | Пригласите бота со scope `applications.commands`, подождите пару минут |
-| Комната не создаётся | Проверьте права бота и `docker compose logs bot` (строка `bot lacks permissions`) |
+| Комната не создаётся | Проверьте права бота и `docker compose -f docker/docker-compose.yml logs bot` (строка `bot lacks permissions`) |
 | Панели нет в чате комнаты | Боту нужны Send Messages, Embed Links и Read Message History на категории |
 | `permission denied` на `data` в Docker | `sudo chown -R 1000:1000 data` |
 | Предупреждения про PyNaCl / davey | Безвредны, бот не воспроизводит звук |

@@ -1,7 +1,7 @@
 version: 2
 updates:
   - package-ecosystem: pip
-    directory: /
+    directory: /requirements
     schedule: { interval: weekly }
     groups:
       python-deps:
@@ -11,5 +11,8 @@ updates:
     directory: /
     schedule: { interval: weekly }
   - package-ecosystem: docker
-    directory: /
+    directory: /docker
+    ignore:
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
     schedule: { interval: weekly }

@@ -37,6 +37,6 @@ mkdir -p data
 chown -R 1000:1000 data
 
 echo ">>> Собираю и запускаю"
-docker compose up -d --build
+docker compose -f docker/docker-compose.yml up -d --build
 
-echo ">>> Готово. Логи: docker compose logs -f bot | Проверка: curl http://localhost/health"
+echo ">>> Готово. Логи: docker compose -f docker/docker-compose.yml logs -f bot | Проверка: curl http://localhost/health"
