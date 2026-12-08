@@ -158,8 +158,8 @@ async def on_settings(interaction: discord.Interaction) -> None:
         return
     await interaction.response.send_message(
         "⚙️ **Настройки комнаты**",
-        view=SettingsView(interaction.guild.bitrate_limit),
-        ephemeral=True,  # type: ignore[union-attr]
+        view=SettingsView(int(ctx[1].guild.bitrate_limit)),
+        ephemeral=True,
     )
 
 

@@ -9,9 +9,9 @@ class PermissionService:
     """All permission-overwrite manipulation lives here. Owners never get guild-wide rights."""
 
     def build_overwrites(
-        self, guild: discord.Guild, owner: discord.abc.Snowflake
-    ) -> dict[discord.abc.Snowflake, discord.PermissionOverwrite]:
-        voice: dict[discord.abc.Snowflake, discord.PermissionOverwrite] = {owner: OWNER_VOICE}
+        self, guild: discord.Guild, owner: discord.Member
+    ) -> dict[discord.Role | discord.Member | discord.Object, discord.PermissionOverwrite]:
+        voice: dict[discord.Role | discord.Member | discord.Object, discord.PermissionOverwrite] = {owner: OWNER_VOICE}
         me = guild.me
         if me is not None:
             voice[me] = discord.PermissionOverwrite(

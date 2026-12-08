@@ -12,3 +12,16 @@ asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
 pythonpath = ["."]
+
+[tool.mypy]
+python_version = "3.12"
+explicit_package_bases = true
+ignore_missing_imports = true
+check_untyped_defs = true
+warn_unused_ignores = true
+exclude = ["tests", "migrations", "data"]
+
+# discord.py's PermissionOverwrite sets flags dynamically and its stubs mix User/Member targets.
+[[tool.mypy.overrides]]
+module = "services.permission_service"
+disable_error_code = ["misc", "arg-type", "call-overload"]

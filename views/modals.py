@@ -14,7 +14,7 @@ log = logging.getLogger(__name__)
 class RenameModal(ui.Modal, title="Изменение названия комнаты"):
     def __init__(self, current: str) -> None:
         super().__init__(timeout=300)
-        self.name = ui.TextInput(
+        self.name: ui.TextInput = ui.TextInput(
             label="Новое название",
             placeholder="Например: Gaming Room",
             default=current[:MAX_BASE_NAME],
@@ -36,7 +36,7 @@ class RenameModal(ui.Modal, title="Изменение названия комн�
         updated = await interaction.client.services.voice.rename(room, voice, new_name)  # type: ignore[attr-defined]
         await interaction.followup.send(f"✏️ Название изменено: {updated}", ephemeral=True)
 
-    async def on_error(self, interaction: discord.Interaction, error: Exception) -> None:
+    async def on_error(self, interaction: discord.Interaction, error: Exception) -> None:  # type: ignore[override]
         log.error("Unhandled error in RenameModal", exc_info=error)
         await reply(interaction, "❌ Не удалось изменить название.")
 
@@ -44,7 +44,7 @@ class RenameModal(ui.Modal, title="Изменение названия комн�
 class RoomNameTemplateModal(ui.Modal, title="Шаблон названия комнаты"):
     def __init__(self, current: str, on_submit_cb: Callable[[discord.Interaction, str], Awaitable[None]]) -> None:
         super().__init__(timeout=300)
-        self.template = ui.TextInput(
+        self.template: ui.TextInput = ui.TextInput(
             label="Шаблон ({user} = ник владельца)", default=current[:90], min_length=1, max_length=90
         )
         self.add_item(self.template)
@@ -57,6 +57,6 @@ class RoomNameTemplateModal(ui.Modal, title="Шаблон названия ко�
             return
         await self._cb(interaction, value)
 
-    async def on_error(self, interaction: discord.Interaction, error: Exception) -> None:
+    async def on_error(self, interaction: discord.Interaction, error: Exception) -> None:  # type: ignore[override]
         log.error("Unhandled error in RoomNameTemplateModal", exc_info=error)
         await reply(interaction, "❌ Не удалось сохранить шаблон.")

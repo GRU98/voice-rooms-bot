@@ -25,12 +25,17 @@ def _ensure_sqlite_dir(url: str) -> None:
         Path(parsed.database).expanduser().resolve().parent.mkdir(parents=True, exist_ok=True)
 
 
+def load_database_url() -> str:
+    load_dotenv()
+    return os.getenv("DATABASE_URL", DEFAULT_DATABASE_URL).strip()
+
+
 def load_config() -> Config:
     load_dotenv()
     token = os.getenv("DISCORD_TOKEN", "").strip()
     if not token or token == "YOUR_TOKEN":
         raise RuntimeError("DISCORD_TOKEN is not set. Copy .env.example to .env and fill it in.")
-    database_url = os.getenv("DATABASE_URL", DEFAULT_DATABASE_URL).strip()
+    database_url = load_database_url()
     _ensure_sqlite_dir(database_url)
     return Config(
         token=token,

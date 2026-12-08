@@ -202,7 +202,7 @@ class UserPresetRepository:
             result = await session.execute(
                 delete(UserPreset).where(UserPreset.guild_id == guild_id, UserPreset.user_id == user_id)
             )
-            return bool(result.rowcount)
+            return bool(result.rowcount)  # type: ignore[attr-defined]
 
 
 class BlockedUserRepository:
