@@ -157,7 +157,9 @@ async def on_settings(interaction: discord.Interaction) -> None:
     if ctx is None:
         return
     await interaction.response.send_message(
-        "⚙️ **Настройки комнаты**", view=SettingsView(interaction.guild.bitrate_limit), ephemeral=True  # type: ignore[union-attr]
+        "⚙️ **Настройки комнаты**",
+        view=SettingsView(interaction.guild.bitrate_limit),
+        ephemeral=True,  # type: ignore[union-attr]
     )
 
 
@@ -175,7 +177,11 @@ class RoomPanelView(ui.View):
         if locked is not False:
             self.add_item(
                 PanelButton(
-                    label="Открыть", emoji="🔓", custom_id="voice:unlock", handler=on_unlock, row=0,
+                    label="Открыть",
+                    emoji="🔓",
+                    custom_id="voice:unlock",
+                    handler=on_unlock,
+                    row=0,
                     style=discord.ButtonStyle.success,
                 )
             )
@@ -184,7 +190,11 @@ class RoomPanelView(ui.View):
         if hidden is not False:
             self.add_item(
                 PanelButton(
-                    label="Показать", emoji="👀", custom_id="voice:show", handler=on_show, row=0,
+                    label="Показать",
+                    emoji="👀",
+                    custom_id="voice:show",
+                    handler=on_show,
+                    row=0,
                     style=discord.ButtonStyle.success,
                 )
             )

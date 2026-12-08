@@ -46,7 +46,9 @@ class AdminCog(commands.Cog):
         await self.bot.services.voice.reconcile()
         await interaction.followup.send("✅ Сверка завершена.", ephemeral=True)
 
-    async def cog_app_command_error(self, interaction: discord.Interaction, error: app_commands.AppCommandError) -> None:
+    async def cog_app_command_error(
+        self, interaction: discord.Interaction, error: app_commands.AppCommandError
+    ) -> None:
         if isinstance(error, app_commands.MissingPermissions):
             await reply(interaction, "❌ Команда доступна только администраторам сервера.")
             return

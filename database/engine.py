@@ -19,9 +19,7 @@ class Database:
                 cur.execute("PRAGMA foreign_keys=ON")
                 cur.close()
 
-        self.session_factory: async_sessionmaker[AsyncSession] = async_sessionmaker(
-            self.engine, expire_on_commit=False
-        )
+        self.session_factory: async_sessionmaker[AsyncSession] = async_sessionmaker(self.engine, expire_on_commit=False)
 
     async def dispose(self) -> None:
         await self.engine.dispose()

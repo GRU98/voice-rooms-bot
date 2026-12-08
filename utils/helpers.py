@@ -87,7 +87,9 @@ def guarded(func: F) -> F:
             await reply(interaction, "❌ Ошибка базы данных.")
         except TimeoutError:
             log.warning("Timeout in %s", func.__qualname__)
-            await reply(interaction, "❌ Discord ограничил частоту этого действия (например, переименование). Попробуйте позже.")
+            await reply(
+                interaction, "❌ Discord ограничил частоту этого действия (например, переименование). Попробуйте позже."
+            )
         return None
 
     return wrapper  # type: ignore[return-value]

@@ -32,7 +32,10 @@ def load_config() -> Config:
         raise RuntimeError("DISCORD_TOKEN is not set. Copy .env.example to .env and fill it in.")
     database_url = os.getenv("DATABASE_URL", DEFAULT_DATABASE_URL).strip()
     _ensure_sqlite_dir(database_url)
-    return Config(token=token, database_url=database_url, log_level=os.getenv("LOG_LEVEL", "INFO").upper(),
+    return Config(
+        token=token,
+        database_url=database_url,
+        log_level=os.getenv("LOG_LEVEL", "INFO").upper(),
         health_host=os.getenv("HEALTH_HOST", "127.0.0.1"),
         health_port=int(os.getenv("HEALTH_PORT", "8080")),
     )

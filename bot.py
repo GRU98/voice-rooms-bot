@@ -64,9 +64,7 @@ class VoiceBot(commands.Bot):
         room_locks = LockRegistry()
         channels = ChannelService(self, rooms, permissions)
         ownership = OwnershipService(self, rooms, permissions, channels, room_locks)
-        voice = VoiceService(
-            self, settings, rooms, blocked, presets, permissions, channels, ownership, room_locks
-        )
+        voice = VoiceService(self, settings, rooms, blocked, presets, permissions, channels, ownership, room_locks)
         return Services(settings, rooms, blocked, presets, permissions, channels, ownership, voice)
 
     async def _start_health_server(self) -> None:
@@ -74,7 +72,7 @@ class VoiceBot(commands.Bot):
             return
 
         async def health(_: web.Request) -> web.Response:
-            return web.json_response({"status": "ok", "ready": self.is_ready(), "guilds": len(self.guilds)})
+            return web.json_response({"status": "ok", "ready": self.is_ready()})
 
         app = web.Application()
         app.router.add_get("/health", health)

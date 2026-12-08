@@ -22,9 +22,7 @@ AUTO_TRIGGER_NAME = "➕・Создать комнату"
 class ChannelService:
     """Creates/deletes Discord channels and keeps the room panel message up to date."""
 
-    def __init__(
-        self, bot: commands.Bot, rooms: TemporaryChannelRepository, permissions: PermissionService
-    ) -> None:
+    def __init__(self, bot: commands.Bot, rooms: TemporaryChannelRepository, permissions: PermissionService) -> None:
         self._bot = bot
         self._rooms = rooms
         self._permissions = permissions

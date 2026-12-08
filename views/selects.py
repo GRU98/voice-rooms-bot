@@ -80,7 +80,9 @@ class ActionButton(ui.Button["TargetActionView"]):
 
 class BlockedListButton(ui.Button["TargetActionView"]):
     def __init__(self) -> None:
-        super().__init__(label="Разблокировать", emoji="🔊", style=discord.ButtonStyle.success, custom_id="voice:unblock", row=2)
+        super().__init__(
+            label="Разблокировать", emoji="🔊", style=discord.ButtonStyle.success, custom_id="voice:unblock", row=2
+        )
 
     @guarded
     async def callback(self, interaction: discord.Interaction) -> None:

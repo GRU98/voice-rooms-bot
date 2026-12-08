@@ -25,8 +25,11 @@ fi
 
 if [[ ! -f .env ]]; then
     cp .env.example .env
-    read -r -p "Введите DISCORD_TOKEN: " token
-    sed -i "s|^DISCORD_TOKEN=.*|DISCORD_TOKEN=${token}|" .env
+    read -r -s -p "Введите DISCORD_TOKEN (ввод скрыт): " token
+    echo
+    umask 077
+    { printf 'DISCORD_TOKEN=%s
+' "$token"; grep -v '^DISCORD_TOKEN=' .env.example; } > .env
     chmod 600 .env
 fi
 

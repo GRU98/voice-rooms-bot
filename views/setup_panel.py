@@ -132,7 +132,9 @@ class SetupView(ui.View):
         async def on_pick(i: discord.Interaction, value: int) -> None:
             await self._guarded_save(i, delete_delay=value)
 
-        await self._open_picker(interaction, SetupValueSelect(DELAY_CHOICES, "Задержка удаления пустой комнаты", on_pick))
+        await self._open_picker(
+            interaction, SetupValueSelect(DELAY_CHOICES, "Задержка удаления пустой комнаты", on_pick)
+        )
 
     @ui.button(label="Room Name", emoji="✏️", row=2)
     @guarded
