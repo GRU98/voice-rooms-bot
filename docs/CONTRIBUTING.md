@@ -14,7 +14,7 @@ pytest -q
 Schema changes go through Alembic. After editing `database/models.py`:
 
 ```sh
-alembic revision --autogenerate -m "describe change"
+alembic -c migrations/alembic.ini revision --autogenerate -m "describe change"
 ```
 
 Review the generated file in `migrations/versions/`; `tests/test_migrations.py` fails if models and migrations diverge. Migrations are applied automatically on bot start.

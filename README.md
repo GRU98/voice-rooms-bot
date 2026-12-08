@@ -106,7 +106,7 @@ cp .env.example .env        # Windows (cmd): copy .env.example .env
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements/base.txt
-python bot.py
+python src/bot.py
 ```
 
 ### Linux / macOS
@@ -115,7 +115,7 @@ python bot.py
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements/base.txt
-python bot.py
+python src/bot.py
 ```
 
 ### Docker (любая ОС)
@@ -221,20 +221,21 @@ git pull && docker compose -f docker/docker-compose.yml up -d --build
 
 ```
 discord_voice_bot/
-├── bot.py                  # запуск, сборка сервисов, /health
-├── config.py               # чтение .env
-├── cogs/
-│   ├── voice.py            # события голоса и удаления каналов
-│   ├── setup.py            # /setup
-│   └── admin.py            # /voice_admin
-├── services/
-│   ├── voice_service.py    # жизненный цикл комнат, действия владельца, сверка
-│   ├── channel_service.py  # создание/удаление каналов, панель
-│   ├── permission_service.py  # все overwrites в одном месте
-│   └── ownership_service.py   # передача владения
-├── views/                  # панель, меню, формы, /setup
-├── database/               # модели, репозитории, миграции (SQLAlchemy async)
-├── utils/                  # блокировки, проверки прав, логирование
+├── src/
+│   ├── bot.py                # запуск, сборка сервисов, /health
+│   ├── config.py             # чтение .env
+│   ├── cogs/
+│   │   ├── voice.py            # события голоса и удаления каналов
+│   │   ├── setup.py            # /setup
+│   │   └── admin.py            # /voice_admin
+│   ├── services/
+│   │   ├── voice_service.py    # жизненный цикл комнат, действия владельца, сверка
+│   │   ├── channel_service.py  # создание/удаление каналов, панель
+│   │   ├── permission_service.py  # все overwrites в одном месте
+│   │   └── ownership_service.py   # передача владения
+│   ├── views/                  # панель, меню, формы, /setup
+│   ├── database/               # модели, репозитории, миграции (SQLAlchemy async)
+│   └── utils/                  # блокировки, проверки прав, логирование
 ├── migrations/             # Alembic
 ├── tests/
 ├── deploy/install_debian12.sh

@@ -106,7 +106,7 @@ cp .env.example .env        # Windows (cmd): copy .env.example .env
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements/base.txt
-python bot.py
+python src/bot.py
 ```
 
 ### Linux / macOS
@@ -115,7 +115,7 @@ python bot.py
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements/base.txt
-python bot.py
+python src/bot.py
 ```
 
 ### Docker (any OS)
@@ -221,20 +221,21 @@ If permissions are missing, no room is created and the log shows `bot lacks perm
 
 ```
 discord_voice_bot/
-├── bot.py                  # entry point, service wiring, /health
-├── config.py               # .env loading
-├── cogs/
-│   ├── voice.py            # voice events and channel deletion
-│   ├── setup.py            # /setup
-│   └── admin.py            # /voice_admin
-├── services/
-│   ├── voice_service.py    # room lifecycle, owner actions, reconciliation
-│   ├── channel_service.py  # channel create/delete, panel
-│   ├── permission_service.py  # all overwrites in one place
-│   └── ownership_service.py   # ownership transfer
-├── views/                  # panel, selects, modals, /setup
-├── database/               # models, repositories, migrations (SQLAlchemy async)
-├── utils/                  # locks, permission checks, logging
+├── src/
+│   ├── bot.py                # entry point, service wiring, /health
+│   ├── config.py             # .env loading
+│   ├── cogs/
+│   │   ├── voice.py            # voice events and channel deletion
+│   │   ├── setup.py            # /setup
+│   │   └── admin.py            # /voice_admin
+│   ├── services/
+│   │   ├── voice_service.py    # room lifecycle, owner actions, reconciliation
+│   │   ├── channel_service.py  # channel create/delete, panel
+│   │   ├── permission_service.py  # all overwrites in one place
+│   │   └── ownership_service.py   # ownership transfer
+│   ├── views/                  # panel, selects, modals, /setup
+│   ├── database/               # models, repositories, migrations (SQLAlchemy async)
+│   └── utils/                  # locks, permission checks, logging
 ├── migrations/             # Alembic
 ├── tests/
 ├── deploy/install_debian12.sh
