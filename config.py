@@ -29,7 +29,7 @@ def load_config() -> Config:
     load_dotenv()
     token = os.getenv("DISCORD_TOKEN", "").strip()
     if not token or token == "YOUR_TOKEN":
-        raise RuntimeError("DISCORD_TOKEN is not set. Copy .env to .env and fill it in.")
+        raise RuntimeError("DISCORD_TOKEN is not set. Copy .env.example to .env and fill it in.")
     database_url = os.getenv("DATABASE_URL", DEFAULT_DATABASE_URL).strip()
     _ensure_sqlite_dir(database_url)
     return Config(token=token, database_url=database_url, log_level=os.getenv("LOG_LEVEL", "INFO").upper(),

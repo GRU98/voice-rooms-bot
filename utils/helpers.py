@@ -85,7 +85,7 @@ def guarded(func: F) -> F:
         except SQLAlchemyError:
             log.exception("Database error in %s", func.__qualname__)
             await reply(interaction, "❌ Ошибка базы данных.")
-        except asyncio.TimeoutError:
+        except TimeoutError:
             log.warning("Timeout in %s", func.__qualname__)
             await reply(interaction, "❌ Discord ограничил частоту этого действия (например, переименование). Попробуйте позже.")
         return None

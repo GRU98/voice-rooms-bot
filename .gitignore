@@ -5,3 +5,5 @@ data/
 __pycache__/
 *.pyc
 _smoke.py
+.pytest_cache/
+.ruff_cache/

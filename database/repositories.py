@@ -12,12 +12,19 @@ SessionFactory = async_sessionmaker[AsyncSession]
 
 
 class GuildSettingsRepository:
+    """Guild settings with a write-through cache (single-process bot, so it cannot go stale)."""
+
     def __init__(self, session_factory: SessionFactory) -> None:
         self._sf = session_factory
+        self._cache: dict[int, GuildSettings | None] = {}
 
     async def get(self, guild_id: int) -> GuildSettings | None:
-        async with self._sf() as session:
-            return await session.scalar(select(GuildSettings).where(GuildSettings.guild_id == guild_id))
+        if guild_id not in self._cache:
+            async with self._sf() as session:
+                self._cache[guild_id] = await session.scalar(
+                    select(GuildSettings).where(GuildSettings.guild_id == guild_id)
+                )
+        return self._cache[guild_id]
 
     async def get_or_create(self, guild_id: int) -> GuildSettings:
         return await self.update(guild_id)
@@ -40,6 +47,7 @@ class GuildSettingsRepository:
                     for key, value in fields.items():
                         setattr(row, key, value)
                     row.updated_at = utcnow()
+                self._cache[guild_id] = row
                 return row
             except IntegrityError:
                 if attempt:
@@ -50,6 +58,17 @@ class GuildSettingsRepository:
 class TemporaryChannelRepository:
     def __init__(self, session_factory: SessionFactory) -> None:
         self._sf = session_factory
+        self._known_ids: set[int] | None = None
+
+    async def _is_known(self, channel_id: int) -> bool:
+        """Cheap in-memory pre-check so voice events in unrelated channels never touch the DB."""
+        if self._known_ids is None:
+            async with self._sf() as session:
+                rows = await session.execute(
+                    select(TemporaryChannel.voice_channel_id, TemporaryChannel.text_channel_id)
+                )
+                self._known_ids = {i for row in rows for i in row if i is not None}
+        return channel_id in self._known_ids
 
     async def add(
         self,
@@ -69,15 +88,21 @@ class TemporaryChannelRepository:
                 category_id=category_id,
             )
             session.add(row)
+        if self._known_ids is not None:
+            self._known_ids.add(voice_channel_id)
         return row
 
     async def get_by_voice(self, voice_channel_id: int) -> TemporaryChannel | None:
+        if not await self._is_known(voice_channel_id):
+            return None
         async with self._sf() as session:
             return await session.scalar(
                 select(TemporaryChannel).where(TemporaryChannel.voice_channel_id == voice_channel_id)
             )
 
     async def get_by_channel(self, channel_id: int) -> TemporaryChannel | None:
+        if not await self._is_known(channel_id):
+            return None
         async with self._sf() as session:
             return await session.scalar(
                 select(TemporaryChannel).where(
@@ -128,8 +153,12 @@ class TemporaryChannelRepository:
                 select(TemporaryChannel).where(TemporaryChannel.voice_channel_id == voice_channel_id)
             )
             if row is not None:
+                if row.text_channel_id is not None and self._known_ids is not None:
+                    self._known_ids.discard(row.text_channel_id)
                 row.text_channel_id = text_channel_id
                 row.panel_message_id = None
+                if text_channel_id is not None and self._known_ids is not None:
+                    self._known_ids.add(text_channel_id)
 
     async def delete(self, voice_channel_id: int) -> None:
         """Delete a room together with its blocked users in one transaction."""
@@ -141,6 +170,8 @@ class TemporaryChannelRepository:
                 return
             await session.execute(delete(BlockedUser).where(BlockedUser.temporary_channel_id == row.id))
             await session.delete(row)
+            if self._known_ids is not None:
+                self._known_ids.difference_update({row.voice_channel_id, row.text_channel_id})
 
 
 class UserPresetRepository:
