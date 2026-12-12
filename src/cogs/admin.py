@@ -36,7 +36,7 @@ class AdminCog(commands.Cog):
         if not rooms:
             await reply(interaction, "Активных временных комнат нет.")
             return
-        lines = [f"<#{r.voice_channel_id}> — владелец <@{r.owner_id}>" for r in rooms[:40]]
+        lines = [f"<#{r.voice_channel_id}> — владелец этой комнаты <@{r.owner_id}>" for r in rooms[:40]]
         await interaction.response.send_message("\n".join(lines), ephemeral=True)
 
     @voice_admin.command(name="reconcile", description="Сверить базу данных с Discord и очистить мусор")
